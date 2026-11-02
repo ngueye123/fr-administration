@@ -10,4 +10,6 @@ export class User {
     firstname!: string;
     @Column()
     age!: number;
+    @Column({ type: 'text', nullable: true })
+    password!: string | null;
 }

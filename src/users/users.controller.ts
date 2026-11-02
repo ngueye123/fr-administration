@@ -4,6 +4,8 @@ import { User } from './user.entity.js';
 import { UsersService } from './users.service.js';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiCreatedResponse } from '@nestjs/swagger';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -30,10 +32,18 @@ export class UserInput {
         type: Number,
     })
     public age: number;
+
+     @ApiProperty({
+        description: 'The password of the user',
+        example: "cbeuiofeezfb",
+        type: String,
+    })
+    public password: string;
 }
 
 @ApiTags('users')
 @Controller('users')
+@UseGuards(AuthGuard('jwt'))
 export class UsersController {
     constructor(
         private service: UsersService
@@ -55,12 +65,12 @@ export class UsersController {
     @Post()
     public async createUser(@Body() input: UserInput): Promise<User>  {
         
-        return this.service.create(input.lastname,input.firstname, input.age)
+        return this.service.create(input.lastname,input.firstname, input.age, input.password)
     }
 
     @Put(':id')
     public async updateUser(@Param() parameter: { id: number }, @Body() input: UserInput): Promise<User>  {
-        return this.service.update(parameter.id,input.lastname,input.firstname, input.age);
+        return this.service.update(parameter.id,input.lastname,input.firstname, input.age, input.password);
     }
 
     @Delete(':id')

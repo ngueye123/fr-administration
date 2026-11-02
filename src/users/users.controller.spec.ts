@@ -32,6 +32,7 @@ describe('UsersController', () => {
         firstname: 'John',
         lastname: 'Doe',
         age: 23,
+        password:'ndiaga123'
       }]);
       vi.spyOn(service, 'getUsers').mockImplementation(() => expected);
       expect(await controller.getAll()).toBe(await expected);
@@ -45,6 +46,7 @@ describe('UsersController', () => {
         firstname: 'John',
         lastname: 'Doe',
         age: 23,
+        password:'ndiaga123'
       }]);
       vi.spyOn(service, 'getByid').mockImplementation(id => {
         return Promise.resolve(expected.find(user => user.id === id)!);
