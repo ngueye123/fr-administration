@@ -1,70 +1,68 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { Association } from './association.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { User } from '../users/user.entity.js';
 
 @Injectable()
 export class AssociationsService {
-  //un simple tableau en mémoire (remplacement temporaire de la BDD)
-  private associations: Association[] = [new Association(0, [0], 'ISATI')];
+  //NestJS injecte: le Repository d'Association && UsersService
+  constructor(
+    @InjectRepository(Association)
+    private repository: Repository<Association>,
+    private usersService: UsersService,
+  ) {}
 
-  //NestJS injecte automatiquement UsersService (on en a besoin pour retrouver les membres)
-  constructor(private usersService: UsersService) {}
-
-  //Renvoie la liste de toutes les associations
-  public getAll(): Association[] {
-    return this.associations;
+  //Renvoie la liste de toutes les associations de la base
+  public async getAll(): Promise<Association[]> {
+    return this.repository.find();
   }
 
   /**
-   *Renvoie l'association dont l'id correspond à celui demandé
-   *find() renvoie le premier élément qui vérifie la condition
+   * Renvoie l'association dont l'id correspond à celui demandé
+   * findOne() renvoie le premier résultat qui vérifie la condition where
    */
-  public getById(id: number): Association {
-    return this.associations.find((a) => a.id === id);
+  public async getById(id: number): Promise<Association> {
+    return this.repository.findOne({ where: { id } });
   }
 
   /**
    * Crée une nouvelle association
-   * C'est le serveur qui choisit l'id (AUTO-INCRÉMENTATION)
-   * idUsers contient les ids des membres
+   * Les utilisateurs doivent exister avant(on les retrouve avec leurs ids)
    */
-  public create(name: string, idUsers: number[]): Association {
-    const newId = this.associations.length > 0 ? Math.max(...this.associations.map((a) => a.id)) + 1 : 0; // le plus grand id existant + 1 ou 0
-    const association = new Association(newId, idUsers, name);
-    this.associations.push(association);
-    return association;
+  public async create(name: string, idUsers: number[]): Promise<Association> {
+    const users = await this.usersService.getByIds(idUsers);
+    const association = this.repository.create({ name, users });
+    return this.repository.save(association);
   }
 
   /**
    * Modifie une association existante en changeant que les champs envoyés
+   * Si idUsers est envoyé on remplace toute la liste des membres
    */
-  public update(id: number, name?: string, idUsers?: number[]): Association {
-    const association = this.getById(id);
+  public async update(id: number, name?: string, idUsers?: number[]): Promise<Association> {
+    const association = await this.getById(id);
     if (!association) return undefined;
     if (name !== undefined) association.name = name;
-    if (idUsers !== undefined) association.idUsers = idUsers;
-    return association;
+    if (idUsers !== undefined) association.users = await this.usersService.getByIds(idUsers);
+    return this.repository.save(association);
   }
 
   /**
-   * Supprime l'association en cherchant sa position dans le tableau
+   * Supprime l'association dont l'id est donné
    */
-  public delete(id: number): boolean {
-    const index = this.associations.findIndex((a) => a.id === id);
-    if (index === -1) return false;
-    this.associations.splice(index, 1);
-    return true;
+  public async delete(id: number): Promise<boolean> {
+    const result = await this.repository.delete(id);
+    return result.affected > 0;
   }
 
   /**
    * Renvoie les membres d'une association
-   * map() transforme chaque id en utilisateur en le demandant à UsersService
-   * filter() retire les ids qui ne correspondent à aucun utilisateur
    */
-  public getMembers(id: number): User[] {
-    const association = this.getById(id);
+  public async getMembers(id: number): Promise<User[]> {
+    const association = await this.getById(id);
     if (!association) return undefined;
-    return association.idUsers.map((idUser) => this.usersService.getById(idUser)).filter((u) => u !== undefined);
+    return association.users;
   }
 }

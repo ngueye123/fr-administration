@@ -4,39 +4,45 @@ import { UsersService } from './users.service.js';
 
 @Controller('users')
 export class UsersController {
+  //NestJS injecte automatiquement le service
   constructor(private service: UsersService) {}
 
+  //Retourner la liste de tous les utilisateurs
   @Get()
-  getAll(): User[] {
+  async getAll(): Promise<User[]> {
     return this.service.getAll();
   }
 
+  //Retourner l'utilisateur dont l'id correspond à celui de l'URL
   @Get(':id')
-  getById(@Param() parameter): User {
-    const user = this.service.getById(+parameter.id);
+  async getById(@Param() parameter): Promise<User> {
+    const user = await this.service.getById(+parameter.id);
     if (!user) {
       throw new HttpException('Aucun utilisateur trouvé', HttpStatus.NOT_FOUND);
     }
     return user;
   }
 
+  //Créer un nouvel utilisateur
   @Post()
-  create(@Body() input: any): User {
+  async create(@Body() input: any): Promise<User> {
     return this.service.create(input.lastname, input.firstname, +input.age);
   }
 
+  //Modifie un utilisateur existant en changeant que les champs envoyés
   @Put(':id')
-  update(@Param() parameter, @Body() input: any): User {
-    const user = this.service.update(+parameter.id, input.lastname, input.firstname, input.age !== undefined ? +input.age : undefined);
+  async update(@Param() parameter, @Body() input: any): Promise<User> {
+    const user = await this.service.update(+parameter.id, input.lastname, input.firstname, input.age !== undefined ? +input.age : undefined);
     if (!user) {
       throw new HttpException('Aucun utilisateur trouvé', HttpStatus.NOT_FOUND);
     }
     return user;
   }
 
+  //Supprime l'utilisateur dont l'id est dans l'URL
   @Delete(':id')
-  delete(@Param() parameter): boolean {
-    if (!this.service.delete(+parameter.id)) {
+  async delete(@Param() parameter): Promise<boolean> {
+    if (!(await this.service.delete(+parameter.id))) {
       throw new HttpException('Aucun utilisateur trouvé', HttpStatus.NOT_FOUND);
     }
     return true;

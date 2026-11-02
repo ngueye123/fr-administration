@@ -4,6 +4,9 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UsersModule } from './users/users.module.js';
 import { AssociationsModule } from './associations/associations.module.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from './users/user.entity.js';
+import { Association } from './associations/association.entity.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -11,10 +14,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
-    ObserveModule.forRoot({
-      appKey: 'YOUR_APP_KEY',
-      appSecret: 'YOUR_APP_SECRET',
-      serviceId: 'fr-administration',
+    TypeOrmModule.forRoot({
+      type: 'better-sqlite3',
+      database: 'mydatabase.db',
+      entities: [User, Association],
+      synchronize: true,
     }),
     UsersModule,
     AssociationsModule,

@@ -1,13 +1,16 @@
-export class User {
-  public id: number;
-  public lastname: string;
-  public firstname: string;
-  public age: number;
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-  constructor(id: number, lastname: string, firstname: string, age: number) {
-    this.id = id;
-    this.lastname = lastname;
-    this.firstname = firstname;
-    this.age = age;
-  }
+@Entity()
+export class User {
+  @PrimaryGeneratedColumn()
+  public id: number;
+
+  @Column()
+  public lastname: string;
+
+  @Column()
+  public firstname: string;
+
+  @Column()
+  public age: number;
 }

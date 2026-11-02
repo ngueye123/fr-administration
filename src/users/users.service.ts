@@ -1,55 +1,62 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
 import { User } from './user.entity.js';
 
 @Injectable()
 export class UsersService {
-  //un simple tableau en mémoire (remplacement temporaire de la BDD)
-  private users: User[] = [new User(0, 'Doe', 'John', 21)];
+  //NestJS injecte le Repository de User
+  constructor(
+    @InjectRepository(User)
+    private repository: Repository<User>,
+  ) {}
 
-  //Renvoie la liste de tous les utilisateurs
-  public getAll(): User[] {
-    return this.users;
+  //Renvoie la liste de tous les utilisateurs de la base
+  public async getAll(): Promise<User[]> {
+    return this.repository.find();
   }
 
   /**
-   *Renvoie l'utilisateur dont l'id correspond à celui demandé
-   *find() renvoie le premier élément qui vérifie la condition
+   * Renvoie l'utilisateur dont l'id correspond à celui demandé
+   * findOne() renvoie le premier résultat qui vérifie la condition where
    */
-  public getById(id: number): User {
-    return this.users.find((u) => u.id === id);
+  public async getById(id: number): Promise<User> {
+    return this.repository.findOne({ where: { id } });
+  }
+
+  /**
+   * Renvoie plusieurs utilisateurs d'un coup à partir d'une liste d'ids
+   */
+  public async getByIds(ids: number[]): Promise<User[]> {
+    return this.repository.findBy({ id: In(ids) });
   }
 
   /**
    * Crée un nouvel utilisateur
-   * C'est le serveur qui choisit l'id (AUTO-INCRÉMENTATION)
+   * C'est la base qui choisit l'id (AUTO-INCRÉMENTATION)
    */
-  public create(lastname: string, firstname: string, age: number): User {
-    const newId = this.users.length > 0 ? Math.max(...this.users.map((u) => u.id)) + 1 : 0; // le plus grand id existant + 1 ou 0 : '...' pour séparer les valeurs du tableau renvoyé par map()
-    const user = new User(newId, lastname, firstname, age);
-    this.users.push(user);
-    return user;
+  public async create(lastname: string, firstname: string, age: number): Promise<User> {
+    const user = this.repository.create({ lastname, firstname, age });
+    return this.repository.save(user);
   }
 
   /**
    * Modifie un utilisateur existant en changeant que les champs envoyés
-   * Renvoie undefined si l'utilisateur n'existe pas (le contrôleur répondra alors 404)
    */
-  public update(id: number, lastname?: string, firstname?: string, age?: number): User {
-    const user = this.getById(id);
+  public async update(id: number, lastname?: string, firstname?: string, age?: number): Promise<User> {
+    const user = await this.getById(id);
     if (!user) return undefined;
     if (lastname !== undefined) user.lastname = lastname;
     if (firstname !== undefined) user.firstname = firstname;
     if (age !== undefined) user.age = age;
-    return user;
+    return this.repository.save(user);
   }
 
   /**
-   * Supprime l'utilisateur en cherchant sa position dans le tableau
+   * Supprime l'utilisateur dont l'id est donné
    */
-  public delete(id: number): boolean {
-    const index = this.users.findIndex((u) => u.id === id);
-    if (index === -1) return false;
-    this.users.splice(index, 1);
-    return true;
+  public async delete(id: number): Promise<boolean> {
+    const result = await this.repository.delete(id);
+    return result.affected > 0;
   }
 }
