@@ -2,7 +2,11 @@ import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, 
 import { AssociationsService } from './associations.service.js';
 import { Association } from './association.entity.js';
 import { User } from '../users/user.entity.js';
+import { ApiParam, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
+import { AssociationInput } from './association.input.js';
+import { AssociationUpdate } from './association.update.js';
 
+@ApiTags('associations')
 @Controller('associations')
 export class AssociationsController {
   //NestJS injecte automatiquement le service
@@ -20,6 +24,7 @@ export class AssociationsController {
   }
 
   //Renvoie l'association dont l'id correspond à celui de l'URL
+  @ApiParam({ name: 'id', type: Number })
   @Get(':id')
   async getById(@Param() parameter): Promise<Association> {
     const association = await this.service.getById(+parameter.id);
@@ -28,6 +33,7 @@ export class AssociationsController {
   }
 
   //Renvoie les membres d'une association
+  @ApiParam({ name: 'id', type: Number })
   @Get(':id/members')
   async getMembers(@Param() parameter): Promise<User[]> {
     const members = await this.service.getMembers(+parameter.id);
@@ -37,20 +43,25 @@ export class AssociationsController {
 
   //Créer une nouvelle association
   @Post()
-  async create(@Body() input: any): Promise<Association> {
+  @ApiCreatedResponse({ description: 'The association has been created successfully' })
+  async create(@Body() input: AssociationInput): Promise<Association> {
     return await this.service.create(input.name, input.idUsers);
   }
 
   //Modifie une association existante en changeant que les champs envoyés
+  @ApiParam({ name: 'id', type: Number })
   @Put(':id')
-  async update(@Param() parameter, @Body() input: any): Promise<Association> {
+  @ApiCreatedResponse({ description: 'The association has been updated successfully' })
+  async update(@Param() parameter, @Body() input: AssociationUpdate): Promise<Association> {
     const association = await this.service.update(+parameter.id, input.name, input.idUsers);
     if (!association) throw this.notFound(parameter.id);
     return association;
   }
 
   //upprime l'association dont l'id est dans l'URL
+  @ApiParam({ name: 'id', type: Number })
   @Delete(':id')
+  @ApiCreatedResponse({ description: 'The association has been deleted successfully' })
   async delete(@Param() parameter): Promise<boolean> {
     if (!await this.service.delete(+parameter.id)) throw this.notFound(parameter.id);
     return true;

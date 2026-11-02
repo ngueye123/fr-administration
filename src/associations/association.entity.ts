@@ -1,8 +1,10 @@
 import { Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { User } from '../users/user.entity.js';
+import { ApiProperty } from '@nestjs/swagger';
 
 @Entity()
 export class Association {
+  @ApiProperty({ description: 'The association id: ', example: 1, type: Number, readOnly: true})
   @PrimaryGeneratedColumn()
   public id: number;
 
