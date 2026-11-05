@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
 import { AssociationsService } from './associations.service.js';
 import { Association } from './association.entity.js';
 import { User } from '../users/user.entity.js';
@@ -8,6 +9,7 @@ import { AssociationUpdate } from './association.update.js';
 
 @ApiTags('associations')
 @Controller('associations')
+@UseGuards(AuthGuard('jwt'))
 export class AssociationsController {
   //NestJS injecte automatiquement le service
   constructor(private service: AssociationsService) {}

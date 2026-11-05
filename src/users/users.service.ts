@@ -1,4 +1,4 @@
-import { HttpException, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { In, Repository } from 'typeorm';
@@ -32,6 +32,10 @@ export class UsersService {
   }
 
   public async getByIds(ids: number[]): Promise<User[]> {
+    if (!Array.isArray(ids) || !ids.every(Number.isInteger)) {
+      throw new BadRequestException('La liste des identifiants utilisateurs doit être un tableau de nombres entiers.');
+    }
+    if (ids.length === 0) return [];
     return this.repository.findBy({ id: In(ids) });
   }
 

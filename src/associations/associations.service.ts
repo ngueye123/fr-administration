@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Association } from './association.entity.js';
@@ -32,9 +32,17 @@ export class AssociationsService {
    * Les utilisateurs doivent exister avant(on les retrouve avec leurs ids)
    */
   public async create(name: string, idUsers: number[]): Promise<Association> {
-    const users = await this.usersService.getByIds(idUsers);
+    const users = await this.getExistingUsers(idUsers);
     const association = this.repository.create({ name, users });
     return this.repository.save(association);
+  }
+
+  private async getExistingUsers(idUsers: number[]): Promise<User[]> {
+    const users = await this.usersService.getByIds(idUsers);
+    if (new Set(users.map((user) => user.id)).size !== new Set(idUsers).size) {
+      throw new BadRequestException('utilisateur inéxistant');
+    }
+    return users;
   }
 
   /**
@@ -45,7 +53,7 @@ export class AssociationsService {
     const association = await this.getById(id);
     if (!association) return undefined;
     if (name !== undefined) association.name = name;
-    if (idUsers !== undefined) association.users = await this.usersService.getByIds(idUsers);
+    if (idUsers !== undefined) association.users = await this.getExistingUsers(idUsers);
     return this.repository.save(association);
   }
 

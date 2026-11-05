@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BadRequestException } from '@nestjs/common';
 import { User } from '../users/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { Association } from './association.entity.js';
@@ -11,6 +12,7 @@ import { repositoryMockFactory } from '../../test/repository.mock.js';
 describe('AssociationsService', () => {
   let service: AssociationsService;
   let repository: ReturnType<typeof repositoryMockFactory>;
+  let usersService: { getByIds: ReturnType<typeof vi.fn> };
 
   //On fabrique un mini-module NestJS de test avant chaque test avec le vrai service, le faux repository et un faux UsersService
   beforeEach(async () => {
@@ -20,7 +22,7 @@ describe('AssociationsService', () => {
         //On donne le faux repository quand le service le demande
         { provide: getRepositoryToken(Association), useFactory: repositoryMockFactory },
         //Faux UsersService (ces tests n'en ont pas besoin, il suffit qu'il existe pour que NestJS puisse créer le service)
-        { provide: UsersService, useValue: {} },
+        { provide: UsersService, useValue: { getByIds: vi.fn() } },
       ],
     }).compile();
 
@@ -28,11 +30,34 @@ describe('AssociationsService', () => {
     service = module.get<AssociationsService>(AssociationsService);
     //On récupère aussi le faux repository pour choisir ce qu'il renvoie dans chaque test
     repository = module.get(getRepositoryToken(Association));
+    usersService = module.get(UsersService);
   });
 
   //Test de base (le service a bien été créé)
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('create', () => {
+    it('should create an association when all users exist', async () => {
+      const users = [{ id: 1 }] as User[];
+      const association = { id: 1, name: 'Club', users } as Association;
+      usersService.getByIds.mockResolvedValue(users);
+      repository.create.mockReturnValue(association);
+      repository.save.mockResolvedValue(association);
+
+      await expect(service.create('Club', [1])).resolves.toBe(association);
+      expect(repository.save).toHaveBeenCalledWith(association);
+    });
+
+    it('should reject creation when a requested user does not exist', async () => {
+      usersService.getByIds.mockResolvedValue([]);
+
+      await expect(service.create('Club', [99])).rejects.toThrow(
+        new BadRequestException('utilisateur inéxistant'),
+      );
+      expect(repository.save).not.toHaveBeenCalled();
+    });
   });
 
   describe('getMembers', () => {
