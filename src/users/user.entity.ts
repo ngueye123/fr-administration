@@ -1,15 +1,21 @@
-import { Column, Entity, PrimaryColumn, PrimaryGeneratedColumn } from "typeorm";
+import { ApiProperty } from '@nestjs/swagger';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class User {
-    @PrimaryGeneratedColumn()
-    id!: number;
-    @Column()
-    lastname!: string;
-    @Column()
-    firstname!: string;
-    @Column()
-    age!: number;
-    @Column({ type: 'text', nullable: true })
-    password!: string | null;
+  @ApiProperty({ description: 'The user id', example: 1, type: Number, readOnly: true })
+  @PrimaryGeneratedColumn()
+  public id: number;
+
+  @Column()
+  public lastname: string;
+
+  @Column()
+  public firstname: string;
+
+  @Column()
+  public age: number;
+
+  @Column({ type: 'text', nullable: true })
+  public password: string | null;
 }

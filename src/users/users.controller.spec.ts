@@ -1,23 +1,25 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
-import { User } from './user.entity.js';
-import { vi } from 'vitest';
 
 describe('UsersController', () => {
   let controller: UsersController;
-  let service: UsersService;
+  let service: {
+    getAll: ReturnType<typeof vi.fn>;
+    getByid: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
+    service = {
+      getAll: vi.fn(),
+      getByid: vi.fn(),
+    };
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
-      providers: [{ provide: UsersService, useValue: {
-        getUsers: vi.fn(),
-        getByid: vi.fn(),
-      } }],
+      providers: [{ provide: UsersService, useValue: service }],
     }).compile();
 
-    service = module.get<UsersService>(UsersService);
     controller = module.get<UsersController>(UsersController);
   });
 
@@ -25,33 +27,18 @@ describe('UsersController', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('getAll', () => {
-    it('should return an array of users', async () => {
-      const expected = Promise.all([{
-        id: 0,
-        firstname: 'John',
-        lastname: 'Doe',
-        age: 23,
-        password:'ndiaga123'
-      }]);
-      vi.spyOn(service, 'getUsers').mockImplementation(() => expected);
-      expect(await controller.getAll()).toBe(await expected);
-    });
+  it('returns all users from the service', async () => {
+    const expected = [{ id: 1, firstname: 'John', lastname: 'Doe', age: 23 }];
+    service.getAll.mockResolvedValue(expected);
+
+    await expect(controller.getAll()).resolves.toBe(expected);
   });
 
-  describe('getById', () => {
-    it('should return the user matching the provided id', async () => {
-      const expected: User[] = await Promise.all([{
-        id: 0,
-        firstname: 'John',
-        lastname: 'Doe',
-        age: 23,
-        password:'ndiaga123'
-      }]);
-      vi.spyOn(service, 'getByid').mockImplementation(id => {
-        return Promise.resolve(expected.find(user => user.id === id)!);
-      });
-      expect(await controller.getById({ id: 0 })).toBe(expected[0]);
-    });
+  it('gets a user by numeric id', async () => {
+    const expected = { id: 1, firstname: 'John', lastname: 'Doe', age: 23 };
+    service.getByid.mockResolvedValue(expected);
+
+    await expect(controller.getById({ id: '1' })).resolves.toBe(expected);
+    expect(service.getByid).toHaveBeenCalledWith(1);
   });
 });

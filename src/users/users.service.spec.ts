@@ -1,7 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { UsersService } from './users.service.js';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { User } from './user.entity.js';
+import { UsersService } from './users.service.js';
+import { repositoryMockFactory } from '../../test/repository.mock.js';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -10,10 +12,9 @@ describe('UsersService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
-        { provide: getRepositoryToken(User), useValue: { findOneBy: vi.fn() } },
+        { provide: getRepositoryToken(User), useFactory: repositoryMockFactory },
       ],
     }).compile();
-
     service = module.get<UsersService>(UsersService);
   });
 
