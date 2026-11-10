@@ -1,6 +1,8 @@
-import { Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinTable, ManyToMany, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { User } from '../users/user.entity.js';
 import { ApiProperty } from '@nestjs/swagger';
+import { Minute } from '../minutes/minute.entity.js';
+import { Role } from '../roles/role.entity.js';
 
 @Entity()
 export class Association {
@@ -14,4 +16,10 @@ export class Association {
   @ManyToMany(() => User, { eager: true }) //eager= true pour charger automatiquement les utilisateurs au moment du chargement de l'association
   @JoinTable()
   public users: User[];
+
+  @OneToMany(() => Role, (role) => role.association)
+  public roles: Role[];
+
+  @OneToMany(() => Minute, (minute) => minute.association)
+  public minutes: Minute[];
 }

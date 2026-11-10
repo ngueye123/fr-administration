@@ -25,6 +25,25 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Roles et procès-verbaux
+
+Toutes les routes ci-dessous nécessitent une authentification JWT.
+
+| Méthode | Route | Opération |
+| --- | --- | --- |
+| `GET` | `/roles` | Lister les rôles |
+| `GET` | `/roles/:idUser/:idAssociation` | Lire le rôle d'un utilisateur dans une association |
+| `POST` | `/roles` | Créer un rôle avec `{ "name": "President", "idUser": 1, "idAssociation": 1 }` |
+| `PUT` | `/roles/:idUser/:idAssociation` | Modifier son nom avec `{ "name": "Treasurer" }` |
+| `DELETE` | `/roles/:idUser/:idAssociation` | Supprimer le rôle |
+| `GET` | `/minutes` | Lister les procès-verbaux |
+| `GET` | `/minutes/:id` | Lire un procès-verbal |
+| `POST` | `/minutes` | Créer un procès-verbal avec `{ "content": "Compte rendu", "idVoters": [1, 2], "date": "12/12/2021", "idAssociation": 1 }` |
+| `PUT` | `/minutes/:id` | Modifier les champs envoyés du procès-verbal |
+| `DELETE` | `/minutes/:id` | Supprimer le procès-verbal |
+
+La clé d'un rôle est composée de `idUser` et `idAssociation`. Les votants fournis à la création ou à la modification d'un procès-verbal doivent être des membres de l'association sélectionnée.
+
 ## Project setup
 
 ```bash

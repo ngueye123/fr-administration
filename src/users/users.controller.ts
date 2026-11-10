@@ -10,25 +10,30 @@ import { UsersService } from './users.service.js';
 @Controller('users')
 @UseGuards(AuthGuard('jwt'))
 export class UsersController {
+  // NestJS injecte le service qui contient la logique métier des utilisateurs.
   constructor(private service: UsersService) {}
 
+  // Renvoie la liste de tous les utilisateurs.
   @Get()
   public async getAll(): Promise<User[]> {
     return this.service.getAll();
   }
 
+  // Renvoie l'utilisateur correspondant à l'identifiant indiqué dans l'URL.
   @ApiParam({ name: 'id', type: Number })
   @Get(':id')
   public async getById(@Param() parameter: { id: string }): Promise<User> {
     return this.service.getByid(Number(parameter.id));
   }
 
+  // Crée un utilisateur à partir des données reçues dans le corps de la requête.
   @Post()
   @ApiCreatedResponse({ description: "L'utilisateur a été créé avec succès." })
   public async createUser(@Body() input: UserInput): Promise<User> {
     return this.service.create(input.lastname, input.firstname, input.age, input.password);
   }
 
+  // Modifie uniquement les champs présents dans le corps de la requête.
   @ApiParam({ name: 'id', type: Number })
   @Put(':id')
   @ApiCreatedResponse({ description: "L'utilisateur a été modifié avec succès." })
@@ -45,6 +50,7 @@ export class UsersController {
     );
   }
 
+  // Supprime l'utilisateur correspondant à l'identifiant de l'URL.
   @ApiParam({ name: 'id', type: Number })
   @Delete(':id')
   public async deleteUser(@Param() parameter: { id: string }): Promise<boolean> {
