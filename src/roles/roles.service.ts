@@ -27,6 +27,11 @@ export class RolesService {
     return this.repository.findOne({ where: { idUser, idAssociation } });
   }
 
+  // Renvoie tous les rôles d'un utilisateur(un rôle par association)
+  public async getByUser(idUser: number): Promise<Role[]> {
+    return this.repository.find({ where: { idUser } });
+  }
+
   // Vérifie les deux références avant d'enregistrer un rôle.
   public async create(name: string, idUser: number, idAssociation: number): Promise<Role> {
     await this.ensureUserAndAssociationExist(idUser, idAssociation);

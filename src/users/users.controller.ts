@@ -5,6 +5,7 @@ import { UserInput } from './user.input.js';
 import { UserUpdate } from './user.update.js';
 import { User } from './user.entity.js';
 import { UsersService } from './users.service.js';
+import { Role } from '../roles/role.entity.js';
 
 @ApiTags('users')
 @Controller('users')
@@ -24,6 +25,13 @@ export class UsersController {
   @Get(':id')
   public async getById(@Param() parameter: { id: string }): Promise<User> {
     return this.service.getByid(Number(parameter.id));
+  }
+
+  // Renvoie tous les rôles de l'utilisateur(un par association)
+  @ApiParam({ name: 'id', type: Number })
+  @Get(':id/roles')
+  public async getRoles(@Param() parameter: { id: string }): Promise<Role[]> {
+    return this.service.getRoles(Number(parameter.id));
   }
 
   // Crée un utilisateur à partir des données reçues dans le corps de la requête.

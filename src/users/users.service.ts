@@ -3,13 +3,16 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { In, Repository } from 'typeorm';
 import { User } from './user.entity.js';
+import { RolesService } from '../roles/roles.service.js';
+import { Role } from '../roles/role.entity.js';
 
 @Injectable()
 export class UsersService {
-  // NestJS injecte le Repository utilisé pour lire et écrire les utilisateurs.
+  // NestJS injecte le Repository utilisé pour lire et écrire les utilisateurs et le service des rôles.
   constructor(
     @InjectRepository(User)
     private repository: Repository<User>,
+    private rolesService: RolesService,
   ) {}
 
   // Renvoie tous les utilisateurs enregistrés en base.
@@ -36,7 +39,7 @@ export class UsersService {
     return user;
   }
 
-  // Recherche plusieurs utilisateurs en une seule requête, notamment pour les relations.
+  // Recherche plusieurs utilisateurs en une seule requête notamment pour les relations.
   public async getByIds(ids: number[]): Promise<User[]> {
     if (!Array.isArray(ids) || !ids.every(Number.isInteger)) {
       throw new BadRequestException('La liste des identifiants utilisateurs doit être un tableau de nombres entiers.');
@@ -44,6 +47,12 @@ export class UsersService {
     // Une liste vide ne nécessite pas de requête à la base de données.
     if (ids.length === 0) return [];
     return this.repository.findBy({ id: In(ids) });
+  }
+
+  // Renvoie les rôles d'un utilisateur(404 si l'utilisateur n'existe pas)
+  public async getRoles(id: number): Promise<Role[]> {
+    await this.getByid(id);
+    return this.rolesService.getByUser(id);
   }
 
   // Crée l'utilisateur en chiffrant son mot de passe avant de le stocker.

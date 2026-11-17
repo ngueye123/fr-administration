@@ -11,5 +11,6 @@ import { RolesService } from './roles.service.js';
   imports: [TypeOrmModule.forFeature([Role, User, Association])],
   controllers: [RolesController],
   providers: [RolesService],
+  exports: [RolesService],
 })
 export class RolesModule {}
