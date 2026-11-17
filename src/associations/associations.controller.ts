@@ -1,7 +1,8 @@
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AssociationsService } from './associations.service.js';
-import { Association } from './association.entity.js';
+//import { Association } from './association.entity.js';
+import { AssociationsDTO } from './association.dto.js';
 import { User } from '../users/user.entity.js';
 import { ApiParam, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { AssociationInput } from './association.input.js';
@@ -21,14 +22,14 @@ export class AssociationsController {
 
   //Renvoie la liste de toutes les associations
   @Get()
-  async getAll(): Promise<Association[]> {
+  async getAll(): Promise<AssociationsDTO[]> {
     return await this.service.getAll();
   }
 
   //Renvoie l'association dont l'id correspond à celui de l'URL
   @ApiParam({ name: 'id', type: Number })
   @Get(':id')
-  async getById(@Param() parameter): Promise<Association> {
+  async getById(@Param() parameter): Promise<AssociationsDTO> {
     const association = await this.service.getById(+parameter.id);
     if (!association) throw this.notFound(parameter.id);
     return association;
@@ -46,7 +47,7 @@ export class AssociationsController {
   //Créer une nouvelle association
   @Post()
   @ApiCreatedResponse({ description: 'The association has been created successfully' })
-  async create(@Body() input: AssociationInput): Promise<Association> {
+  async create(@Body() input: AssociationInput): Promise<AssociationsDTO> {
     return await this.service.create(input.name, input.idUsers);
   }
 
@@ -54,7 +55,7 @@ export class AssociationsController {
   @ApiParam({ name: 'id', type: Number })
   @Put(':id')
   @ApiCreatedResponse({ description: 'The association has been updated successfully' })
-  async update(@Param() parameter, @Body() input: AssociationUpdate): Promise<Association> {
+  async update(@Param() parameter, @Body() input: AssociationUpdate): Promise<AssociationsDTO> {
     const association = await this.service.update(+parameter.id, input.name, input.idUsers);
     if (!association) throw this.notFound(parameter.id);
     return association;

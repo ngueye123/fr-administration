@@ -8,6 +8,7 @@ import { Association } from './association.entity.js';
 import { AssociationsController } from './associations.controller.js';
 import { AssociationsService } from './associations.service.js';
 import { repositoryMockFactory } from '../../test/repository.mock.js';
+import { AssociationsDTO } from './association.dto.js';
 
 //Regrouper tous les tests du contrôleur des associations
 describe('AssociationsController', () => {
@@ -41,7 +42,7 @@ describe('AssociationsController', () => {
     //Le contrôleur doit renvoyer exactement ce que le service lui donne
     it('should return an array of associations', async () => {
       //La valeur attendue (l'"oracle" du test)
-      const expected = [{ id: 1, name: 'Club de lecture', users: [] }] as Association[];
+      const expected = [{ id: 1, name: 'Club de lecture', members: [] }] as AssociationsDTO[];
       //On force le service à renvoyer cette valeur sans toucher à la base
       vi.spyOn(service, 'getAll').mockResolvedValue(expected);
       //On appelle le contrôleur et on compare avec la valeur attendue
@@ -52,7 +53,7 @@ describe('AssociationsController', () => {
   describe('getById', () => {
     //Cas normal (l'association existe)
     it('should return the association with the provided id', async () => {
-      const expected = { id: 1, name: 'Club de lecture', users: [] } as Association;
+      const expected = { id: 1, name: 'Club de lecture', members: [] } as AssociationsDTO;
       vi.spyOn(service, 'getById').mockResolvedValue(expected);
       expect(await controller.getById({ id: '1' })).toBe(expected);//L'id arrive en texte ('1') car il vient de l'URL
     });

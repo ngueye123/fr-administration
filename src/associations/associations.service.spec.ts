@@ -38,16 +38,30 @@ describe('AssociationsService', () => {
     expect(service).toBeDefined();
   });
 
-  describe('create', () => {
+    describe('create', () => {
     it('should create an association when all users exist', async () => {
       const users = [{ id: 1 }] as User[];
       const association = { id: 1, name: 'Club', users } as Association;
       usersService.getByIds.mockResolvedValue(users);
       repository.create.mockReturnValue(association);
       repository.save.mockResolvedValue(association);
+      //Après la sauvegarde, le service relit l'association avec ses utilisateurs et ses rôles
+      repository.findOne.mockResolvedValue({
+        id: 1,
+        name: 'Club',
+        users: [{ id: 1, lastname: 'Doe', firstname: 'John', age: 23 }],
+        roles: [{ idUser: 1, idAssociation: 1, name: 'President' }],
+      });
 
-      await expect(service.create('Club', [1])).resolves.toBe(association);
+      const dto = await service.create('Club', [1]);
+
       expect(repository.save).toHaveBeenCalledWith(association);
+      //Le résultat est un DTO : lastname devient "name" et le rôle est retrouvé
+      expect(dto).toEqual({
+        id: 1,
+        name: 'Club',
+        members: [{ name: 'Doe', firstname: 'John', age: 23, role: 'President' }],
+      });
     });
 
     it('should reject creation when a requested user does not exist', async () => {
@@ -57,6 +71,25 @@ describe('AssociationsService', () => {
         new BadRequestException('utilisateur inéxistant'),
       );
       expect(repository.save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getById', () => {
+    //Un membre sans rôle doit avoir role = null
+    it('should give a null role to a member without role', async () => {
+      repository.findOne.mockResolvedValue({
+        id: 1,
+        name: 'Club',
+        users: [{ id: 2, lastname: 'Durand', firstname: 'Bob', age: 25 }],
+        roles: [],
+      });
+      const dto = await service.getById(1);
+      expect(dto.members[0].role).toBeNull();
+    });
+
+    it('should return undefined when the association does not exist', async () => {
+      repository.findOne.mockResolvedValue(null);
+      expect(await service.getById(99)).toBeUndefined();
     });
   });
 
