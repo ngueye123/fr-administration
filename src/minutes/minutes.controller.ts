@@ -1,12 +1,13 @@
 import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiCreatedResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiParam, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Minute } from './minute.entity.js';
 import { MinuteInput } from './minute.input.js';
 import { MinuteUpdate } from './minute.update.js';
 import { MinutesService } from './minutes.service.js';
 
 @ApiTags('minutes')
+@ApiBearerAuth()
 @Controller('minutes')
 @UseGuards(AuthGuard('jwt'))
 export class MinutesController {

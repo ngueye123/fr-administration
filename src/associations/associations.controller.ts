@@ -4,12 +4,13 @@ import { AssociationsService } from './associations.service.js';
 //import { Association } from './association.entity.js';
 import { AssociationsDTO } from './association.dto.js';
 import { User } from '../users/user.entity.js';
-import { ApiParam, ApiCreatedResponse, ApiTags, ApiQuery } from '@nestjs/swagger';
+import { ApiParam, ApiCreatedResponse, ApiTags, ApiQuery, ApiBearerAuth, ApiOkResponse} from '@nestjs/swagger';
 import { AssociationInput } from './association.input.js';
 import { AssociationUpdate } from './association.update.js';
 import { Minute } from '../minutes/minute.entity.js';
 
 @ApiTags('associations')
+@ApiBearerAuth()
 @Controller('associations')
 @UseGuards(AuthGuard('jwt'))
 export class AssociationsController {
@@ -22,12 +23,14 @@ export class AssociationsController {
   }
 
   //Renvoie la liste de toutes les associations
+  @ApiOkResponse({ type: AssociationsDTO, isArray: true })//pour voir DTO sur swagger
   @Get()
   async getAll(): Promise<AssociationsDTO[]> {
     return await this.service.getAll();
   }
 
   //Renvoie l'association dont l'id correspond à celui de l'URL
+  @ApiOkResponse({ type: AssociationsDTO })//pour voir DTO sur swagger
   @ApiParam({ name: 'id', type: Number })
   @Get(':id')
   async getById(@Param() parameter): Promise<AssociationsDTO> {

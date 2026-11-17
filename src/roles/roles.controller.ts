@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiCreatedResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiParam, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Role } from './role.entity.js';
 import { RoleInput } from './role.input.js';
 import { RoleUpdate } from './role.update.js';
@@ -8,6 +8,7 @@ import { RolesService } from './roles.service.js';
 import { User } from '../users/user.entity.js';
 
 @ApiTags('roles')
+@ApiBearerAuth()
 @Controller('roles')
 @UseGuards(AuthGuard('jwt'))
 export class RolesController {
