@@ -1,12 +1,13 @@
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, Put, UseGuards, Query } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AssociationsService } from './associations.service.js';
 //import { Association } from './association.entity.js';
 import { AssociationsDTO } from './association.dto.js';
 import { User } from '../users/user.entity.js';
-import { ApiParam, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiCreatedResponse, ApiTags, ApiQuery } from '@nestjs/swagger';
 import { AssociationInput } from './association.input.js';
 import { AssociationUpdate } from './association.update.js';
+import { Minute } from '../minutes/minute.entity.js';
 
 @ApiTags('associations')
 @Controller('associations')
@@ -68,5 +69,20 @@ export class AssociationsController {
   async delete(@Param() parameter): Promise<boolean> {
     if (!await this.service.delete(+parameter.id)) throw this.notFound(parameter.id);
     return true;
+  }
+
+  //Renvoie les procès-verbaux d'une association(/associations/1/minutes?sort=date&order=DESC)
+  @ApiParam({ name: 'id', type: Number })
+  @ApiQuery({ name: 'sort', required: false, enum: ['date', 'id'] })
+  @ApiQuery({ name: 'order', required: false, enum: ['ASC', 'DESC'] })
+  @Get(':id/minutes')
+  async getMinutes(
+    @Param() parameter,
+    @Query('sort') sort?: string,
+    @Query('order') order?: string,
+  ): Promise<Minute[]> {
+    const minutes = await this.service.getMinutes(+parameter.id, sort, order);
+    if (!minutes) throw this.notFound(parameter.id);
+    return minutes;
   }
 }

@@ -9,6 +9,7 @@ import { AssociationsController } from './associations.controller.js';
 import { AssociationsService } from './associations.service.js';
 import { repositoryMockFactory } from '../../test/repository.mock.js';
 import { AssociationsDTO } from './association.dto.js';
+import { Minute } from '../minutes/minute.entity.js';
 
 //Regrouper tous les tests du contrôleur des associations
 describe('AssociationsController', () => {
@@ -23,6 +24,8 @@ describe('AssociationsController', () => {
         AssociationsService,
         //On donne le faux repository quand le service le demande
         { provide: getRepositoryToken(Association), useFactory: repositoryMockFactory },
+        //Faux repository des procès-verbaux
+        { provide: getRepositoryToken(Minute), useFactory: repositoryMockFactory },
         //Faux UsersService (ces tests n'en ont pas besoin, il suffit qu'il existe pour que NestJS puisse créer le service)
         { provide: UsersService, useValue: {} },
       ],

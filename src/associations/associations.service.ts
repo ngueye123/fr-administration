@@ -1,18 +1,21 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsOrder, Repository } from 'typeorm';
 import { Association } from './association.entity.js';
 import { AssociationsDTO } from './association.dto.js';
 import { Member } from './association.member.js';
 import { UsersService } from '../users/users.service.js';
 import { User } from '../users/user.entity.js';
+import { Minute } from '../minutes/minute.entity.js'
 
 @Injectable()
 export class AssociationsService {
-  //NestJS injecte: le Repository d'Association && UsersService
+  //NestJS injecte: les Repository d'Association et de Minute && UsersService
   constructor(
     @InjectRepository(Association)
     private repository: Repository<Association>,
+    @InjectRepository(Minute)
+    private minutesRepository: Repository<Minute>,
     private usersService: UsersService,
   ) {}
 
@@ -90,20 +93,44 @@ export class AssociationsService {
     return this.getById(id);
   }
 
-  /**
-   * Supprime l'association dont l'id est donné
-   */
+  //Supprime l'association dont l'id est donné
   public async delete(id: number): Promise<boolean> {
     const result = await this.repository.delete(id);
     return result.affected > 0;
   }
 
-  /**
-   * Renvoie les membres d'une association
-   */
+  //Renvoie les membres d'une association
   public async getMembers(id: number): Promise<User[]> {
     const association = await this.findEntity(id);
     if (!association) return undefined;
     return association.users;
+  }
+
+  //Renvoie les procès-verbaux d'une association triés
+  public async getMinutes(id: number, sort = 'date', order = 'DESC'): Promise<Minute[]> {
+    const association = await this.repository.findOne({ where: { id } });
+    if (!association) return undefined;
+
+    const field = sort === 'id' ? 'id' : 'date';
+    const direction = String(order).toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
+
+    const minutes = await this.minutesRepository.find({
+      where: { association: { id } },
+      order: { [field]: direction } as FindOptionsOrder<Minute>,
+    });
+
+    //Les dates sont du texte: on les retrie par vraie date avec toTIme()
+    if (field === 'date') {
+      const sens = direction === 'ASC' ? 1 : -1;
+      minutes.sort((a, b) => (this.toTime(a.date) - this.toTime(b.date)) * sens);
+    }
+    return minutes;
+  }
+
+  //Transforme la date en nombre pour pouvoir comparer deux dates
+  private toTime(date: string): number {
+    const parts = date.split('/');
+    if (parts.length === 3) return new Date(+parts[2], +parts[1] - 1, +parts[0]).getTime();
+    return new Date(date).getTime();
   }
 }

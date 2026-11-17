@@ -7,12 +7,14 @@ import { UsersService } from '../users/users.service.js';
 import { Association } from './association.entity.js';
 import { AssociationsService } from './associations.service.js';
 import { repositoryMockFactory } from '../../test/repository.mock.js';
+import { Minute } from '../minutes/minute.entity.js';
 
 //Regrouper tous les tests du service des associations
 describe('AssociationsService', () => {
   let service: AssociationsService;
   let repository: ReturnType<typeof repositoryMockFactory>;
   let usersService: { getByIds: ReturnType<typeof vi.fn> };
+  let minutesRepository: ReturnType<typeof repositoryMockFactory>;
 
   //On fabrique un mini-module NestJS de test avant chaque test avec le vrai service, le faux repository et un faux UsersService
   beforeEach(async () => {
@@ -21,6 +23,8 @@ describe('AssociationsService', () => {
         AssociationsService,
         //On donne le faux repository quand le service le demande
         { provide: getRepositoryToken(Association), useFactory: repositoryMockFactory },
+        //Faux repository des procès-verbaux
+        { provide: getRepositoryToken(Minute), useFactory: repositoryMockFactory },
         //Faux UsersService (ces tests n'en ont pas besoin, il suffit qu'il existe pour que NestJS puisse créer le service)
         { provide: UsersService, useValue: { getByIds: vi.fn() } },
       ],
@@ -31,6 +35,7 @@ describe('AssociationsService', () => {
     //On récupère aussi le faux repository pour choisir ce qu'il renvoie dans chaque test
     repository = module.get(getRepositoryToken(Association));
     usersService = module.get(UsersService);
+    minutesRepository = module.get(getRepositoryToken(Minute));
   });
 
   //Test de base (le service a bien été créé)
@@ -109,6 +114,34 @@ describe('AssociationsService', () => {
       //Le faux repository ne trouve rien (null)
       repository.findOne.mockResolvedValue(null);
       expect(await service.getMembers(99)).toBeUndefined();//Le contrôleur transformera ce undefined en erreur 404
+    });
+  });
+
+  describe('getMinutes', () => {
+    it('should sort by date DESC by default', async () => {
+      repository.findOne.mockResolvedValue({ id: 1, name: 'Club' });
+      minutesRepository.find.mockResolvedValue([]);
+      await service.getMinutes(1);
+      expect(minutesRepository.find).toHaveBeenCalledWith({
+        where: { association: { id: 1 } },
+        order: { date: 'DESC' },
+      });
+    });
+
+    it('should use the sort and the order given', async () => {
+      repository.findOne.mockResolvedValue({ id: 1, name: 'Club' });
+      minutesRepository.find.mockResolvedValue([]);
+      await service.getMinutes(1, 'id', 'asc');
+      expect(minutesRepository.find).toHaveBeenCalledWith({
+        where: { association: { id: 1 } },
+        order: { id: 'ASC' },
+      });
+    });
+
+    it('should return undefined when the association does not exist', async () => {
+      repository.findOne.mockResolvedValue(null);
+      expect(await service.getMinutes(99)).toBeUndefined();
+      expect(minutesRepository.find).not.toHaveBeenCalled();
     });
   });
 });
