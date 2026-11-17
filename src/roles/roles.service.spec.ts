@@ -63,4 +63,26 @@ describe('RolesService', () => {
 
     await expect(service.update(1, 2, 'Treasurer')).rejects.toThrow(NotFoundException);
   });
+
+  it('finds the roles of a user', async () => {
+    const roles = [{ idUser: 1, idAssociation: 2, name: 'President' }] as Role[];
+    roleRepository.find.mockResolvedValue(roles);
+
+    await expect(service.getByUser(1)).resolves.toBe(roles);
+    expect(roleRepository.find).toHaveBeenCalledWith({ where: { idUser: 1 } });
+  });
+
+  it('lists each user once, without the password', async () => {
+    const user = { id: 1, lastname: 'Martin', firstname: 'Alice', age: 30, password: 'hash' };
+    //Le même utilisateur est président de deux associations
+    roleRepository.find.mockResolvedValue([
+      { idUser: 1, idAssociation: 1, name: 'President', user },
+      { idUser: 1, idAssociation: 2, name: 'President', user },
+    ]);
+
+    const users = await service.getUsersByRoleName('President');
+
+    expect(users).toHaveLength(1);
+    expect(users[0].password).toBeUndefined();
+  });
 });

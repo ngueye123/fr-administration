@@ -32,6 +32,17 @@ export class RolesService {
     return this.repository.find({ where: { idUser } });
   }
 
+  // Renvoie les utilisateurs qui ont ce rôle(dans n'importe quelle association)
+  public async getUsersByRoleName(name: string): Promise<User[]> {
+    const roles = await this.repository.find({ where: { name }, relations: { user: true } });
+    //Un utilisateur président de 2 associations ne doit apparaître qu'une fois
+    const users = new Map<number, User>();
+    for (const role of roles) {
+      users.set(role.user.id, { ...role.user, password: undefined });//On enlève le mot de passe chiffré avant de renvoyer l'utilisateur
+    }
+    return [...users.values()];
+  }
+
   // Vérifie les deux références avant d'enregistrer un rôle.
   public async create(name: string, idUser: number, idAssociation: number): Promise<Role> {
     await this.ensureUserAndAssociationExist(idUser, idAssociation);

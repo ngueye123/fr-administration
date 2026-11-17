@@ -5,6 +5,7 @@ import { Role } from './role.entity.js';
 import { RoleInput } from './role.input.js';
 import { RoleUpdate } from './role.update.js';
 import { RolesService } from './roles.service.js';
+import { User } from '../users/user.entity.js';
 
 @ApiTags('roles')
 @Controller('roles')
@@ -17,6 +18,13 @@ export class RolesController {
   @Get()
   public async getAll(): Promise<Role[]> {
     return this.service.getAll();
+  }
+
+  //Renvoie les utilisateurs qui ont le rôle donné(/roles/users/President)
+  @ApiParam({ name: 'name', type: String })
+  @Get('users/:name')
+  public async getUsersByRoleName(@Param() parameters: { name: string }): Promise<User[]> {
+    return this.service.getUsersByRoleName(parameters.name);
   }
 
   // Récupère un rôle à partir des deux parties de sa clé composite.
