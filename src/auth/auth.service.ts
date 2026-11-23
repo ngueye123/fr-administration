@@ -1,4 +1,4 @@
-import { Injectable,HttpException } from '@nestjs/common';
+import { Injectable,HttpException, BadRequestException } from '@nestjs/common';
 import { User } from '../users/user.entity.js';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -12,6 +12,9 @@ export class AuthService {
         private readonly jwtService: JwtService,
    ){}
     public async validateUser(id: number, password: string) : Promise<User> {
+        if(!Number.isInteger(id)||id<=0){
+             throw new BadRequestException('identifiant doit etre un entier');
+        }
         const user = await this.repository.findOneBy({id});
         if (!user) {
             throw new HttpException(`Utilisateur ${id} introuvable`,404);
