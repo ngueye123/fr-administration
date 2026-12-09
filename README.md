@@ -1,31 +1,115 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# FR Administration — API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST de gestion d'associations : utilisateurs, associations, rôles et procès-verbaux.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-TypeORM-003B57?logo=sqlite&logoColor=white)
+![Auth](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 1. Introduction
 
-## Roles et procès-verbaux
+**FR Administration** est une application de gestion d'associations. Elle permet de suivre :
+
+- les **utilisateurs** et leurs informations personnelles ;
+- les **associations** et la liste de leurs membres ;
+- les **rôles** tenus par les membres (Président, Trésorier, etc.) ;
+- les **procès-verbaux** des assemblées générales et les votants associés.
+
+Ce dépôt contient le **backend** du projet : une API développée avec **NestJS** (TypeScript).
+
+| Domaine | Technologie |
+| --- | --- |
+| Framework | NestJS |
+| Base de données | SQLite via TypeORM |
+| Authentification | Passport, JWT, bcrypt |
+| Documentation | Swagger (OpenAPI) |
+| Sécurité HTTP | Helmet |
+| Tests | Vitest |
+
+Le **frontend**, développé avec **Angular**, se trouve dans un dépôt séparé : [fr-administration-front](https://github.com/M-Oulkhorf/fr-administration-front).
+
+### Contributeurs
+
+| Nom | GitHub |
+|---|---|
+| Mohamed Oulkhorf | [@M-Oulkhorf](https://github.com/M-Oulkhorf) |
+| Ndiaga GUEYE | [@ngueye123](https://github.com/ngueye123)  |
+
+---
+
+## 2. Mise en place du projet
+
+### Prérequis
+
+- Node.js (version LTS récente)
+- npm
+
+### Installation et lancement
+
+```bash
+# Installer les dépendances
+npm install
+
+# Lancer le serveur en mode développement
+npm run start:dev
+```
+
+Le backend doit être démarré **avant** le frontend.
+
+Une fois le serveur lancé :
+
+| Service | Adresse |
+| --- | --- |
+| API | http://localhost:3000 |
+| Documentation Swagger | http://localhost:3000/api |
+
+### Variables d'environnement
+
+| Variable | Description | Valeur par défaut |
+| --- | --- | --- |
+| `PORT` | Port d'écoute du serveur | `3000` |
+| `JWT_SECRET` | Clé secrète utilisée pour signer les jetons | `development-only-change-this-secret` |
+
+> **Important :** en production, définissez impérativement `JWT_SECRET` avec une valeur longue et confidentielle.
+
+### Base de données
+
+La base est un fichier SQLite, **`mydatabase.db`**, situé à la racine du projet. Les tables sont créées et synchronisées automatiquement au démarrage. Pour repartir d'une base vide, supprimez ce fichier et relancez le serveur.
+
+### Authentification
+
+Toutes les routes, hors connexion, nécessitent un jeton JWT.
+
+**1. Obtenir un jeton**
+
+```bash
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{ "username": "1", "password": "votre-mot-de-passe" }'
+```
+
+Le champ `username` correspond à l'**identifiant** (id) de l'utilisateur. La réponse contient un `access_token` valable **une heure**.
+
+**2. Utiliser le jeton**
+
+Ajoutez l'en-tête suivant à chaque requête :
+
+```
+Authorization: Bearer <access_token>
+```
+
+Dans Swagger, cliquez sur **Authorize** et collez le jeton.
+
+### Points d'attention
+
+- **Première utilisation sur une base vide.** La création d'utilisateur (`POST /users`) est elle-même protégée. Le premier utilisateur doit donc être inséré directement en base, avec un mot de passe chiffré en bcrypt.
+- **Intégration avec le frontend.** Le serveur n'active pas CORS. En développement, utilisez un proxy Angular ou ajoutez `app.enableCors()` dans `src/main.ts`.
+---
+
+## 3. Routes : rôles et procès-verbaux
 
 Toutes les routes ci-dessous nécessitent une authentification JWT.
 
@@ -44,94 +128,123 @@ Toutes les routes ci-dessous nécessitent une authentification JWT.
 
 La clé d'un rôle est composée de `idUser` et `idAssociation`. Les votants fournis à la création ou à la modification d'un procès-verbal doivent être des membres de l'association sélectionnée.
 
-## Project setup
+### Règles de gestion
 
-```bash
-$ npm install
+**Rôles**
+
+- Un utilisateur ne peut avoir qu'un seul rôle par association.
+- À la création, l'utilisateur et l'association doivent exister (sinon `404`).
+- Seul le nom du rôle est modifiable.
+- La suppression d'un utilisateur ou d'une association supprime les rôles associés.
+
+**Procès-verbaux**
+
+- La date est au format `jj/mm/aaaa`.
+- Un votant inexistant ou non membre de l'association provoque une erreur `400`.
+- Lorsque l'association d'un procès-verbal change, les votants sont revérifiés par rapport aux membres de la nouvelle association.
+- La suppression d'une association supprime ses procès-verbaux.
+
+### Codes de réponse en cas d'erreur
+
+| Code | Signification |
+| --- | --- |
+| `400` | Données invalides (votant inexistant ou non membre, identifiant non numérique) |
+| `401` | Jeton absent ou expiré |
+| `404` | Rôle, procès-verbal, utilisateur ou association introuvable |
+
+---
+
+## 4. Structure du projet
+
+Chaque dossier de `src/` correspond à une fonctionnalité et suit la même organisation : le **controller** reçoit les requêtes, le **service** applique les règles métier, l'**entity** décrit la table et le **module** assemble l'ensemble.
+
+```
+fr-administration/
+│
+├── src/
+│   ├── main.ts                        # Point d'entrée : démarre le serveur, active Helmet et Swagger (/api)
+│   ├── app.module.ts                  # Module principal : configure SQLite/TypeORM et charge les modules
+│   ├── app.controller.ts              # Route de test GET / (« Hello World! »)
+│   ├── app.controller.spec.ts         # Tests de app.controller
+│   ├── app.service.ts                 # Service fournissant le message de la route GET /
+│   │
+│   ├── auth/                          # Connexion et sécurité
+│   │   ├── auth.module.ts             # Assemble l'authentification (jeton valable 3600 s)
+│   │   ├── auth.controller.ts         # Route POST /auth/login
+│   │   ├── auth.controller.spec.ts    # Tests de auth.controller
+│   │   ├── auth.service.ts            # Vérifie l'id et le mot de passe, puis génère le jeton JWT
+│   │   ├── auth.service.spec.ts       # Tests de auth.service
+│   │   ├── local.strategy.ts          # Stratégie de connexion par identifiant et mot de passe
+│   │   ├── jwt.strategy.ts            # Stratégie de vérification du jeton (en-tête Authorization)
+│   │   └── constants.ts               # Lecture de la clé secrète JWT_SECRET
+│   │
+│   ├── users/                         # Utilisateurs
+│   │   ├── users.module.ts            # Module des utilisateurs
+│   │   ├── users.controller.ts        # Routes /users
+│   │   ├── users.controller.spec.ts   # Tests de users.controller
+│   │   ├── users.service.ts           # Règles métier (chiffrement du mot de passe, recherche, suppression)
+│   │   ├── users.service.spec.ts      # Tests de users.service
+│   │   ├── user.entity.ts             # Table user : nom, prénom, âge, mot de passe
+│   │   ├── user.input.ts              # Données attendues à la création d'un utilisateur
+│   │   └── user.update.ts             # Données attendues à la modification d'un utilisateur
+│   │
+│   ├── associations/                  # Associations et membres
+│   │   ├── associations.module.ts     # Module des associations
+│   │   ├── associations.controller.ts # Routes /associations (dont membres et procès-verbaux)
+│   │   ├── associations.controller.spec.ts  # Tests de associations.controller
+│   │   ├── associations.service.ts    # Règles métier (membres, tri des procès-verbaux, conversion en DTO)
+│   │   ├── associations.service.spec.ts     # Tests de associations.service
+│   │   ├── association.entity.ts      # Table association : nom, membres, rôles, procès-verbaux
+│   │   ├── association.input.ts       # Données attendues à la création d'une association
+│   │   ├── association.update.ts      # Données attendues à la modification d'une association
+│   │   ├── association.dto.ts         # Format de la réponse envoyée au client (id, nom, membres)
+│   │   └── association.member.ts      # Format d'un membre dans la réponse (sans mot de passe)
+│   │
+│   ├── roles/                         # Rôles des membres
+│   │   ├── roles.module.ts            # Module des rôles
+│   │   ├── roles.controller.ts        # Routes /roles
+│   │   ├── roles.service.ts           # Règles métier (vérifie l'existence de l'utilisateur et de l'association)
+│   │   ├── roles.service.spec.ts      # Tests de roles.service
+│   │   ├── role.entity.ts             # Table role, identifiée par (idUser, idAssociation)
+│   │   ├── role.input.ts              # Données attendues à la création d'un rôle
+│   │   └── role.update.ts             # Données attendues à la modification d'un rôle (son nom)
+│   │
+│   └── minutes/                       # Procès-verbaux
+│       ├── minutes.module.ts          # Module des procès-verbaux
+│       ├── minutes.controller.ts      # Routes /minutes
+│       ├── minutes.service.ts         # Règles métier (les votants doivent être membres de l'association)
+│       ├── minutes.service.spec.ts    # Tests de minutes.service
+│       ├── minute.entity.ts           # Table minute : date, contenu, votants, association
+│       ├── minute.input.ts            # Données attendues à la création d'un procès-verbal
+│       └── minute.update.ts           # Données attendues à la modification d'un procès-verbal
+│
+├── test/
+│   ├── app.e2e-spec.ts                # Test de bout en bout de l'application
+│   └── repository.mock.ts             # Faux repository partagé par les tests (sans vraie base)
+│
+├── mydatabase.db                      # Base de données SQLite (créée automatiquement si absente)
+├── mydatabase.db.old                  # Ancienne sauvegarde de la base (vide)
+├── controleurs_et_premiere_api_test.sh      # Script curl testant les routes /users
+├── typeorm_repository_et_donnees_test.sh    # Script curl vérifiant le refus d'accès sans jeton
+├── package.json                       # Dépendances et scripts npm
+├── package-lock.json                  # Versions exactes des dépendances installées
+├── nest-cli.json                      # Configuration du CLI NestJS
+├── tsconfig.json                      # Configuration TypeScript
+├── tsconfig.build.json                # Configuration TypeScript pour la compilation
+├── vitest.config.ts                   # Configuration des tests unitaires
+├── vitest.config.e2e.ts               # Configuration des tests de bout en bout
+├── .oxlintrc.json                     # Règles du linter
+├── .prettierrc                        # Règles de mise en forme
+└── .gitignore                         # Fichiers ignorés par Git
 ```
 
-## Compile and run the project
+### Convention de nommage
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. Create a free account at [observe.nestjs.com](https://observe.nestjs.com), add an application, and paste the generated app key and secret into the `ObserveModule.forRoot()` call in `src/app.module.ts`.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Suffixe | Rôle |
+| --- | --- |
+| `.module.ts` | Assemble les éléments d'une fonctionnalité |
+| `.controller.ts` | Définit les routes et reçoit les requêtes |
+| `.service.ts` | Contient la logique métier |
+| `.entity.ts` | Décrit une table de la base de données |
+| `.input.ts` / `.update.ts` | Données attendues à la création / à la modification |
+| `.spec.ts` | Test automatisé |
